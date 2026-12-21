@@ -39,6 +39,17 @@ ElectronicEntropy
 FluctuationComplexity
 ```
 
+## [Majorization](@id majorization)
+
+Majorization is a partial order on probability vectors: [`majorizes`](@ref)`(p, q)` tells whether `p` is more concentrated than `q`, by comparing their [`lorenz_curve`](@ref)s.
+It compares distributions without choosing a single information measure: if `p` majorizes `q`, then $H(p) \leq H(q)$ for $H$ the [`Shannon`](@ref), [`Renyi`](@ref) or [`Tsallis`](@ref) entropy.
+
+```@docs
+majorizes
+lorenz_curve
+majorization_gaps
+```
+
 ## Discrete information estimators
 
 ```@docs
