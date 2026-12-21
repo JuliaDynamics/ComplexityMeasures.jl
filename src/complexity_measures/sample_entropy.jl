@@ -92,7 +92,8 @@ embeddings), and `r` is the radius.
 function sample_entropy_probs(x; k::Int = 2, m::Int = 2, τ::Int = 1, r = 0.2 * Statistics.std(x))
 
     N = length(x)
-    pts = genembed(x, 0:τ:((k - 1) * τ))
+    # Differences between integers can overflow, so compute the distances with floats.
+    pts = genembed(float(x), 0:τ:((k - 1) * τ))
     tree = KDTree(pts, Chebyshev())
 
     # Pᵐ := The probability that two sequences will match for k points.

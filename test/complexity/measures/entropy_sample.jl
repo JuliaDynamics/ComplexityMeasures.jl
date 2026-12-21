@@ -1,4 +1,5 @@
 using ComplexityMeasures, Test
+using Random: Xoshiro
 
 @test_throws UndefKeywordError SampleEntropy()
 
@@ -19,3 +20,12 @@ x = rand(N)
 
 # Automatically deducing radius
 @test round(complexity(SampleEntropy(x, m = 2, τ = 1), x), digits = 2) > 0.0
+
+# Integer input gives the same result as the same values stored as floats, also when
+# differences between the integers overflow (issue #334).
+@testset "integer input: $T" for T in (UInt8, UInt32, Int8, Int64)
+    x = rand(Xoshiro(1234), T, 1000)
+    c = SampleEntropy(x)
+    @test complexity(c, x) ≈ complexity(c, Float64.(x))
+    @test 0 ≤ complexity_normalized(c, x) ≤ 1
+end
