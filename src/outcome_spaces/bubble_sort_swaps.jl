@@ -11,7 +11,9 @@ paper on "bubble entropy".
 
 `BubbleSortSwaps` does the following:
 
-- Embeds the input data using embedding dimension `m` and  embedding lag `τ`
+- Embeds the input data using embedding dimension `m` and  embedding lag `τ`. If the
+    input is an `AbstractStateSpaceSet`, then this step is skipped, `τ` is ignored, and
+    the dimension of the set must be equal to `m`.
 - For each state vector in the embedding, counting how many swaps are necessary for
     the bubble sort algorithm to sort state vectors.
 
@@ -66,8 +68,17 @@ function counts_and_outcomes(o::BubbleSortSwaps, x)
     return counts_and_outcomes(UniqueElements(), observed_outs)
 end
 
-function codify(o::BubbleSortSwaps, x)
+function codify(o::BubbleSortSwaps, x::AbstractVector)
+    return codify(o, embed(x, o.m, o.τ))
+end
+
+# The input is already embedded, so each state vector is encoded directly.
+function codify(o::BubbleSortSwaps, x::AbstractStateSpaceSet{D}) where {D}
+    o.m == D || throw(
+        ArgumentError(
+            "`m` and the dimension of the `StateSpaceSet` must match! Got m=$(o.m) and dimension $(D)."
+        )
+    )
     encoding = BubbleSortSwapsEncoding{o.m}()
-    x_embedded = vec(embed(x, o.m, o.τ))
-    return encode.(Ref(encoding), x_embedded)
+    return encode.(Ref(encoding), vec(x))
 end
