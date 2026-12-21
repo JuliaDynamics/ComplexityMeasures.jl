@@ -3,11 +3,20 @@ export lorenz_curve, majorization_gaps, majorizes
 """
     lorenz_curve(p::AbstractVector{<:Real}) → S
 
-Return the partial sums ``S_k(p) = \\sum_{i=1}^k p_{[i]}``, ``k = 1, \\ldots, N``, of the
-decreasing rearrangement ``p_{[1]} \\geq p_{[2]} \\geq \\cdots \\geq p_{[N]}`` of `p`.
+Return the Lorenz curve `S` of `p`.
 
-`p` is typically a [`Probabilities`](@ref) instance. The last element of `S` equals
-`sum(p)`, i.e. `1` for normalized probabilities.
+## Description
+
+`p` is a probability mass function, typically a [`Probabilities`](@ref) instance. Only
+its values are used: the outcomes they correspond to are not.
+
+The Lorenz curve is the vector of partial sums
+``S_k(p) = \\sum_{i=1}^k p_{[i]}``, ``k = 1, \\ldots, N``, of the decreasing
+rearrangement ``p_{[1]} \\geq p_{[2]} \\geq \\cdots \\geq p_{[N]}`` of `p`
+[marshall1979inequalities](@cite). The last element of `S` equals `sum(p)`, i.e. `1` for
+normalized probabilities. The curve of the uniform distribution is the straight line
+``S_k = k/N``, and the more concentrated `p` is, the faster `S` rises above it.
+Comparing the Lorenz curves of two distributions is how [`majorizes`](@ref) is defined.
 
 See also: [`majorizes`](@ref), [`majorization_gaps`](@ref).
 """
@@ -16,11 +25,19 @@ lorenz_curve(p::AbstractVector{<:Real}) = cumsum(sort(p; rev = true))
 """
     majorization_gaps(p, q) → g
 
-Return the element-wise difference `g = lorenz_curve(p) .- lorenz_curve(q)`
-between the [`lorenz_curve`](@ref)s of `p` and `q`, which must have the same length.
+Return the gaps `g` between the Lorenz curves of `p` and `q`.
 
-`p` [`majorizes`](@ref) `q` if and only if all entries of `g` are non-negative. For
-normalized probabilities, the last entry is zero up to floating point error.
+## Description
+
+`p` and `q` are probability mass functions of equal length, and are expected to be
+probabilities corresponding to the same outcome space, e.g. two [`Probabilities`](@ref)
+instances estimated with the same [`OutcomeSpace`](@ref).
+
+The gaps are the element-wise difference `g = lorenz_curve(p) .- lorenz_curve(q)`
+between the [`lorenz_curve`](@ref)s of `p` and `q`. `p` [`majorizes`](@ref) `q` if and
+only if all entries of `g` are non-negative, so the most negative entry measures how far
+`p` is from majorizing `q`. For normalized probabilities, the last entry is zero up to
+floating point error.
 
 See also: [`majorizes`](@ref), [`lorenz_curve`](@ref).
 """
@@ -36,34 +53,40 @@ end
 """
     majorizes(p, q; atol = 0.0, checknorm = true) → Bool
 
-Return `true` if `p` majorizes `q`, written ``p \\succ q``, i.e. if
+Return `true` if `p` majorizes `q`, written ``p \\succ q``.
+
+## Description
+
+`p` and `q` are probability mass functions of equal length, and are expected to be
+probabilities corresponding to the same outcome space, e.g. two [`Probabilities`](@ref)
+instances estimated with the same [`OutcomeSpace`](@ref). Only the values of `p` and `q`
+enter the comparison: the outcomes they correspond to are not used.
+
+`p` majorizes `q` if
 
 ```math
 \\sum_{i=1}^k p_{[i]} \\geq \\sum_{i=1}^k q_{[i]} \\quad \\text{for all } k = 1, \\ldots, N,
 ```
 
 where ``p_{[1]} \\geq \\cdots \\geq p_{[N]}`` and ``q_{[1]} \\geq \\cdots \\geq q_{[N]}`` are
-the decreasing rearrangements of `p` and `q` [marshall1979inequalities](@cite). Each
-inequality is tested with tolerance `atol`, i.e. the partial sums of `p` may fall below
-those of `q` by at most `atol`.
+the decreasing rearrangements of `p` and `q` [marshall1979inequalities](@cite). These
+partial sums are the [`lorenz_curve`](@ref)s of `p` and `q`. Each inequality is tested
+with tolerance `atol`, i.e. the partial sums of `p` may fall below those of `q` by at
+most `atol`.
 
-`p` and `q` must have the same length. Majorization is only meaningful for vectors with
-equal total mass, such as two [`Probabilities`](@ref) instances over the same number of
-outcomes. By default (`checknorm = true`), an `ArgumentError` is thrown unless both
-`p` and `q` sum to `1`. Set `checknorm = false` to skip this check, e.g. to compare
-vectors with an equal but non-unit total mass. No normalization is performed.
+By default (`checknorm = true`), an `ArgumentError` is thrown unless both `p` and `q`
+sum to `1`. Set `checknorm = false` to skip this check, e.g. to compare vectors with an
+equal but non-unit total mass. No normalization is performed.
 
-## Description
+Majorization is a partial order that formalizes "more concentrated than":
+``p \\succ q`` means that `p` is at least as concentrated as `q`. A vector with all its
+mass on one outcome majorizes every other vector of the same length, and the uniform
+vector is majorized by every other vector. Not all pairs of vectors are comparable.
 
-Majorization is a partial order on the probability simplex that formalizes "more
-concentrated than": ``p \\succ q`` means that `p` is at least as concentrated as `q`.
-A vector with all its mass on one outcome majorizes every other vector of the same
-length, and the uniform vector is majorized by every other vector. Not all pairs of
-vectors are comparable.
-
-Most of [`InformationMeasure`](@ref) in this package are Schur-concave, which means that
-it respects this order in reverse: if `majorizes(p, q)`, then
-`information(m, p) ≤ information(m, q)` for any discrete information measure `m`.
+Information measures that are Schur-concave functions of the probabilities reverse this
+order. This includes [`Shannon`](@ref) entropy, and [`Renyi`](@ref) and
+[`Tsallis`](@ref) entropies of any positive order: if `majorizes(p, q)`, then
+`information(m, p) ≤ information(m, q)` for each of these measures `m`.
 
 ## Example
 
