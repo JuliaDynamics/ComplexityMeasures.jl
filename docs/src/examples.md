@@ -532,6 +532,50 @@ axislegend(ax)
 fig
 ```
 
+## Discrete entropies: majorization
+
+Here, we compare three distributions over six outcomes with [`majorizes`](@ref) (see [Majorization](@ref majorization)).
+The distribution `q` is a mixture of `p` with the uniform distribution, so `p` majorizes `q`: the Lorenz curve of `p` lies above that of `q`.
+The distribution `r` is not comparable with `p`: their Lorenz curves cross.
+
+```@example MAIN
+using ComplexityMeasures, CairoMakie
+
+N = 6
+p = Probabilities([0.5, 0.2, 0.1, 0.1, 0.05, 0.05])
+q = Probabilities(0.6 .* p .+ 0.4 / N)
+r = Probabilities([0.4, 0.4, 0.2, 0.0, 0.0, 0.0])
+
+majorizes(p, q), majorizes(p, r), majorizes(r, p)
+```
+
+Since `p` majorizes `q`, every Rényi and Tsallis entropy of `p` is less than or equal to that of `q`.
+No such ordering holds between `p` and `r`: their Rényi entropies cross.
+We use the natural logarithm, so that both families are continuous at order 1, where they equal the [`Shannon`](@ref) entropy.
+
+```@example MAIN
+orders = range(0.05, 5; length = 100)
+dists = (p, q, r)
+labels = ("p", "q", "r")
+
+fig = Figure(size = (1000, 330))
+ax = Axis(fig[1, 1]; xlabel = "k / N", ylabel = "Lorenz curve", title = "Lorenz curves")
+lines!(ax, [0, 1], [0, 1]; color = :gray, linestyle = :dash, label = "uniform")
+for (x, label) in zip(dists, labels)
+    scatterlines!(ax, (0:N) ./ N, [0; lorenz_curve(x)]; label)
+end
+axislegend(ax; position = :rb)
+
+for (i, M) in enumerate((Renyi, Tsallis))
+    ax = Axis(fig[1, i + 1]; xlabel = "order", ylabel = "$(M) entropy", title = "$(M) entropy")
+    for (x, label) in zip(dists, labels)
+        lines!(ax, orders, [information(M(; q = α, base = ℯ), x) for α in orders]; label)
+    end
+    axislegend(ax; position = :rt)
+end
+fig
+```
+
 ## [Discrete entropy: dispersion entropy](@id dispersion_example)
 
 Here we compute dispersion entropy [Rostaghi2016](@cite),

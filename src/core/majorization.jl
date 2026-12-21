@@ -13,9 +13,11 @@ its values are used: the outcomes they correspond to are not.
 The Lorenz curve is the vector of partial sums
 ``S_k(p) = \\sum_{i=1}^k p_{[i]}``, ``k = 1, \\ldots, N``, of the decreasing
 rearrangement ``p_{[1]} \\geq p_{[2]} \\geq \\cdots \\geq p_{[N]}`` of `p`
-[marshall1979inequalities](@cite). The last element of `S` equals `sum(p)`, i.e. `1` for
-normalized probabilities. The curve of the uniform distribution is the straight line
-``S_k = k/N``, and the more concentrated `p` is, the faster `S` rises above it.
+[marshall2011inequalities](@cite). The last element of `S` equals `sum(p)`, i.e. `1` for
+normalized probabilities. Since the ``p_{[i]}`` are decreasing, `S` is concave in `k`
+and, for normalized `p`, satisfies ``k/N \\leq S_k \\leq 1``. Moreover, ``S_k = k/N`` for all
+`k` if and only if `p` is uniform, and ``S_k = 1`` for all `k` if and only if `p` puts all its
+mass on one outcome.
 Comparing the Lorenz curves of two distributions is how [`majorizes`](@ref) is defined.
 
 See also: [`majorizes`](@ref), [`majorization_gaps`](@ref).
@@ -69,7 +71,7 @@ enter the comparison: the outcomes they correspond to are not used.
 ```
 
 where ``p_{[1]} \\geq \\cdots \\geq p_{[N]}`` and ``q_{[1]} \\geq \\cdots \\geq q_{[N]}`` are
-the decreasing rearrangements of `p` and `q` [marshall1979inequalities](@cite). These
+the decreasing rearrangements of `p` and `q` [marshall2011inequalities](@cite). These
 partial sums are the [`lorenz_curve`](@ref)s of `p` and `q`. Each inequality is tested
 with tolerance `atol`, i.e. the partial sums of `p` may fall below those of `q` by at
 most `atol`.
@@ -79,14 +81,22 @@ sum to `1`. Set `checknorm = false` to skip this check, e.g. to compare vectors 
 equal but non-unit total mass. No normalization is performed.
 
 Majorization is a partial order that formalizes "more concentrated than":
-``p \\succ q`` means that `p` is at least as concentrated as `q`. A vector with all its
-mass on one outcome majorizes every other vector of the same length, and the uniform
-vector is majorized by every other vector. Not all pairs of vectors are comparable.
+``p \\succ q`` means that `p` is at least as concentrated as `q`. Equivalently,
+``p \\succ q`` if and only if ``q = D p`` for some doubly stochastic matrix ``D``, i.e.
+`q` is a convex combination of permutations of `p`. A vector with all its mass on one
+outcome majorizes every other vector of the same length, and the uniform vector is
+majorized by every other vector. Not all pairs of vectors are comparable: their Lorenz
+curves can cross.
 
 Information measures that are Schur-concave functions of the probabilities reverse this
 order. This includes [`Shannon`](@ref) entropy, and [`Renyi`](@ref) and
 [`Tsallis`](@ref) entropies of any positive order: if `majorizes(p, q)`, then
-`information(m, p) ≤ information(m, q)` for each of these measures `m`.
+`information(m, p) ≤ information(m, q)` for each of these measures `m`. The converse
+does not hold: a lower value of one of these measures does not imply majorization.
+
+Majorization originates in the study of income inequality through the Lorenz curve
+[lorenz1905methods](@cite), and it also characterizes which transformations between
+entangled quantum states are possible [nielsen1999conditions](@cite).
 
 ## Example
 
