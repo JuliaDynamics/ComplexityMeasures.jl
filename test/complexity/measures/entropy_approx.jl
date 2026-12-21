@@ -1,5 +1,6 @@
 using ComplexityMeasures
 using DynamicalSystemsBase
+using Random: Xoshiro
 using Statistics
 
 @test_throws UndefKeywordError ApproximateEntropy()
@@ -45,3 +46,11 @@ hs, hs_conv = calculate_hs()
 
 @test mean(hs) - std(hs) <= 0.385 <= mean(hs) + std(hs)
 @test mean(hs_conv) - std(hs_conv) <= 0.385 <= mean(hs_conv) + std(hs_conv)
+
+# Integer input gives the same result as the same values stored as floats, also when
+# differences between the integers overflow (issue #334).
+@testset "integer input: $T" for T in (UInt8, UInt32, Int8, Int64)
+    y = rand(Xoshiro(1234), T, 1000)
+    c = ApproximateEntropy(y)
+    @test complexity(c, y) ≈ complexity(c, Float64.(y))
+end

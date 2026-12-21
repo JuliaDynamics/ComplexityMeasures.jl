@@ -132,7 +132,8 @@ function compute_ϕ(
         τ::Int = 1, base = MathConstants.e
     ) where {T <: Real}
     τs = 0:τ:((k - 1) * τ)
-    pts = genembed(x, τs)
+    # Differences between integers can overflow, so compute the distances with floats.
+    pts = genembed(float(x), τs)
     tree = KDTree(pts, Chebyshev())
 
     # Account for `τ != 1` in the normalization constant.
