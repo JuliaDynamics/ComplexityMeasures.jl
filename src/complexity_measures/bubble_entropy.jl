@@ -52,16 +52,16 @@ Base.@kwdef struct BubbleEntropy{M, T, D} <: ComplexityEstimator
 end
 
 function complexity(est::BubbleEntropy, x)
-    o_m = BubbleSortSwaps(m = est.m)
-    o_m₊₁ = BubbleSortSwaps(m = est.m + 1)
+    o_m = BubbleSortSwaps(m = est.m, τ = est.τ)
+    o_m₊₁ = BubbleSortSwaps(m = est.m + 1, τ = est.τ)
     h_m = information(est.definition, o_m, x)
     h_m₊₁ = information(est.definition, o_m₊₁, x)
     return h_m₊₁ - h_m
 end
 
 function complexity_normalized(est::BubbleEntropy, x)
-    o_m = BubbleSortSwaps(m = est.m)
-    o_m₊₁ = BubbleSortSwaps(m = est.m + 1)
+    o_m = BubbleSortSwaps(m = est.m, τ = est.τ)
+    o_m₊₁ = BubbleSortSwaps(m = est.m + 1, τ = est.τ)
     h_m = information(est.definition, o_m, x)
     h_m₊₁ = information(est.definition, o_m₊₁, x)
 
