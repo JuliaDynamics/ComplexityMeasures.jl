@@ -34,7 +34,7 @@ discretize/encode the data directly.
 | [`SequentialSlopes`](@ref)              | Slopes of differences             | `Vector`                  | ✔                  |
 | [`SpatialDispersion`](@ref)             | Dispersion patterns in space      | `Array`                   | ✔                  |
 | [`CosineSimilarityBinning`](@ref)       | Cosine similarity                 | `Vector`                  | ✔                  |
-| [`BubbleSortSwaps`](@ref)               | Swap counts when sorting          | `Vector`                  | ✔                  |
+| [`BubbleSortSwaps`](@ref)               | Swap counts when sorting          | `Vector`, `StateSpaceSet` | ✔                  |
 | [`SequentialPairDistances`](@ref)       | Sequential state vector distances | `Vector`, `StateSpaceSet` | ✔                  |
 | [`NaiveKernel`](@ref)                   | Kernel density estimation         | `StateSpaceSet`           | ✖                  |
 | [`WeightedOrdinalPatterns`](@ref)       | Ordinal patterns                  | `Vector`, `StateSpaceSet` | ✖                  |
