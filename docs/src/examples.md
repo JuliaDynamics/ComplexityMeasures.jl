@@ -520,7 +520,7 @@ using ComplexityMeasures, SpecialFunctions, CairoMakie
 ηs = [0.01, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 3.0]
 ps = [Probabilities([p, 1 - p]) for p = 0.0:0.01:1.0]
 
-hs_norm = [[information(StretchedExponential( η = η), p) / gamma((η + 1)/η) for p in ps] for η in ηs]
+hs_norm = [[information(StretchedExponential(η = η, base = MathConstants.e), p) / gamma((η + 1)/η) for p in ps] for η in ηs]
 fig = Figure()
 ax = Axis(fig[1,1]; xlabel = "p", ylabel = "H(p)")
 pp = [p[1] for p in ps]
